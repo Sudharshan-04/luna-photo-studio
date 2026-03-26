@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUNA  — Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #f5f0e8;
+    --bone: #ede7d9;
+    --ink: #1a1714;
+    --ink-soft: #3d3830;
+    --gold: #b89a6a;
+    --gold-light: #d4b896;
+    --dust: #8a8278;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    pointer-events: none;
+  }
+  .cursor-dot {
+    width: 6px; height: 6px; background: var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: all 0.18s ease;
+    opacity: 0.6;
+  }
+  body:hover .cursor-dot { opacity: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 60px;
+    mix-blend-mode: normal;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(245, 240, 232, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 18px 60px;
+    box-shadow: 0 1px 0 rgba(184,154,106,0.2);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.4s;
+  }
+  nav.scrolled .nav-logo { color: var(--ink); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(245,240,232,0.85); text-decoration: none;
+    position: relative; padding-bottom: 2px;
+    transition: color 0.3s;
+  }
+  nav.scrolled .nav-links a { color: var(--ink-soft); }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    height: 100vh; position: relative;
+    display: flex; align-items: flex-end;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(160deg, rgba(26,23,20,0.5) 0%, rgba(26,23,20,0.2) 60%, rgba(26,23,20,0.6) 100%),
+      url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1800&q=80') center/cover no-repeat;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+  #hero.loaded .hero-bg { transform: scale(1); }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 60px 90px;
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+  }
+  #hero.loaded .hero-content { opacity: 1; transform: translateY(0); }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold-light); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 40px; height: 1px; background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(62px, 9vw, 128px);
+    font-weight: 300; line-height: 0.92;
+    color: var(--cream); margin-bottom: 32px;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+  .hero-sub {
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(245,240,232,0.7); margin-bottom: 48px;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 14px;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none;
+    border-bottom: 1px solid var(--gold); padding-bottom: 4px;
+    transition: color 0.3s, gap 0.3s;
+  }
+  .hero-cta:hover { color: var(--gold-light); gap: 22px; }
+  .hero-scroll {
+    position: absolute; right: 60px; bottom: 90px; z-index: 2;
+    writing-mode: vertical-rl;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-scroll::after {
+    content: ''; width: 1px; height: 60px; background: var(--gold);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* SECTION BASE */
+  section { padding: 120px 60px; }
+  .section-label {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .section-label::before {
+    content: ''; display: block;
+    width: 28px; height: 1px; background: var(--gold);
+  }
+
+  /* GALLERY */
+  #gallery { background: var(--ink); padding: 100px 0; }
+  .gallery-header {
+    padding: 0 60px 64px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }
+  .gallery-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 300; color: var(--cream);
+    line-height: 1;
+  }
+  .gallery-title span { color: var(--gold); font-style: italic; }
+  .gallery-filter {
+    display: flex; gap: 24px;
+  }
+  .filter-btn {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dust); background: none; border: none;
+    cursor: none; padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .filter-btn.active, .filter-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .gallery-item {
+    overflow: hidden; position: relative;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .gallery-item.visible { opacity: 1; transform: translateY(0); }
+  .gallery-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1; }
+  .gallery-item:nth-child(2) { grid-column: 6 / 9; grid-row: 1; }
+  .gallery-item:nth-child(3) { grid-column: 9 / 13; grid-row: 1; }
+  .gallery-item:nth-child(4) { grid-column: 1 / 4; grid-row: 2; }
+  .gallery-item:nth-child(5) { grid-column: 4 / 9; grid-row: 2; }
+  .gallery-item:nth-child(6) { grid-column: 9 / 13; grid-row: 2; }
+  .gallery-item img {
+    width: 100%; height: 320px; object-fit: cover;
+    display: block;
+    transition: transform 0.7s ease, filter 0.4s ease;
+    filter: brightness(0.85) saturate(0.9);
+  }
+  .gallery-item:nth-child(1) img,
+  .gallery-item:nth-child(5) img { height: 420px; }
+  .gallery-item:hover img {
+    transform: scale(1.06);
+    filter: brightness(0.95) saturate(1.1);
+  }
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,23,20,0.8) 0%, transparent 50%);
+    opacity: 0; transition: opacity 0.4s;
+    display: flex; align-items: flex-end; padding: 24px;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-overlay span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-style: italic;
+    color: var(--cream); letter-spacing: 0.04em;
+  }
+
+  /* ABOUT */
+  #about {
+    background: var(--bone);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center;
+  }
+  .about-image-wrap {
+    position: relative;
+  }
+  .about-image-wrap::before {
+    content: ''; position: absolute;
+    top: -20px; left: -20px; right: 20px; bottom: 20px;
+    border: 1px solid var(--gold); z-index: 0;
+  }
+  .about-image-wrap img {
+    width: 100%; height: 580px; object-fit: cover;
+    position: relative; z-index: 1;
+    filter: saturate(0.8);
+  }
+  .about-text { }
+  .about-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 58px);
+    font-weight: 300; line-height: 1.1;
+    margin-bottom: 28px;
+  }
+  .about-title em { font-style: italic; color: var(--gold); }
+  .about-body {
+    font-size: 14px; line-height: 1.9;
+    color: var(--ink-soft); margin-bottom: 24px;
+    font-weight: 300;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 32px; margin-top: 48px;
+    padding-top: 48px; border-top: 1px solid rgba(184,154,106,0.3);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px; font-weight: 300;
+    color: var(--gold); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dust);
+  }
+
+  /* SERVICES */
+  #services { background: var(--cream); }
+  .services-header { max-width: 600px; margin-bottom: 80px; }
+  .services-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 60px);
+    font-weight: 300; line-height: 1.1; margin-bottom: 20px;
+  }
+  .services-sub {
+    font-size: 13px; line-height: 1.8; color: var(--dust); font-weight: 300;
+  }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  }
+  .service-card {
+    background: var(--bone);
+    padding: 56px 44px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+  }
+  .service-card::before {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { background: #e8e0d0; }
+  .service-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px; font-weight: 300;
+    color: rgba(184,154,106,0.18); line-height: 1;
+    margin-bottom: 28px;
+  }
+  .service-icon {
+    width: 40px; height: 40px; margin-bottom: 24px;
+    color: var(--gold);
+  }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300;
+    margin-bottom: 16px;
+  }
+  .service-desc {
+    font-size: 13px; line-height: 1.8; color: var(--dust);
+    font-weight: 300; margin-bottom: 32px;
+  }
+  .service-price {
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .service-features {
+    list-style: none; margin-top: 20px;
+  }
+  .service-features li {
+    font-size: 12px; color: var(--ink-soft);
+    padding: 8px 0; border-bottom: 1px solid rgba(184,154,106,0.15);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .service-features li::before {
+    content: '—'; color: var(--gold); font-size: 10px;
+  }
+
+  /* CONTACT */
+  #contact { background: var(--ink); }
+  .contact-inner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 100px;
+    align-items: start;
+  }
+  .contact-info { }
+  .contact-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 300; line-height: 1;
+    color: var(--cream); margin-bottom: 28px;
+  }
+  .contact-title em { font-style: italic; color: var(--gold); }
+  .contact-body {
+    font-size: 13px; line-height: 1.9; color: var(--dust);
+    font-weight: 300; margin-bottom: 56px;
+  }
+  .contact-details { display: flex; flex-direction: column; gap: 24px; }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 20px;
+  }
+  .contact-item-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); min-width: 80px; padding-top: 2px;
+  }
+  .contact-item-value {
+    font-size: 14px; color: var(--cream);
+    font-weight: 300;
+  }
+  
+
+  /* FORM */
+  .contact-form { display: flex; flex-direction: column; gap: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dust);
+  }
+  
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(184, 154, 106, 0.2);
+    color: var(--cream);
+    padding: 14px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px; font-weight: 300;
+    outline: none;
+    cursor: none;
+    transition: border-color 0.3s, background 0.3s;
+    -webkit-appearance: none;
+  }
+
+  .form-group select option { background: var(--ink); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.08);
+  }
+  
+  .form-group textarea { height: 120px; resize: none; }
+  .form-submit {
+    display: inline-flex; align-items: center; gap: 14px;
+    background: var(--gold);
+    color: var(--ink);
+    border: none; padding: 18px 40px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    font-weight: 500; cursor: none;
+    transition: background 0.3s, gap 0.3s;
+    align-self: flex-start;
+  }
+  .form-submit:hover { background: var(--gold-light); gap: 22px; }
+  .form-submit svg { width: 14px; height: 14px; }
+  .form-success {
+    display: none; align-items: center; gap: 12px;
+    padding: 16px 20px; background: rgba(184,154,106,0.1);
+    border: 1px solid var(--gold);
+    font-size: 13px; color: var(--gold-light); font-weight: 300;
+    margin-top: 8px;
+  }
+  .form-success.show { display: flex; }
+
+  /* FOOTER */
+  footer {
+    background: #0e0c0a;
+    padding: 40px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300;
+    color: var(--cream);
+  }
+  .footer-copy {
+    font-size: 11px; color: var(--dust);
+    letter-spacing: 0.1em;
+  }
+  .footer-socials { display: flex; gap: 20px; }
+  .footer-socials a {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--dust); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-socials a:hover { color: var(--gold); }
+
+  /* FADE-IN BASE */
+  .fade-up {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 22px 28px; }
+    nav.scrolled { padding: 14px 28px; }
+    .nav-links { gap: 22px; }
+    section { padding: 80px 28px; }
+    #about { grid-template-columns: 1fr; gap: 48px; }
+    .about-image-wrap::before { display: none; }
+    .contact-inner { grid-template-columns: 1fr; gap: 60px; }
+    .form-row { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .gallery-header { flex-direction: column; align-items: flex-start; gap: 20px; padding: 0 28px 40px; }
+    .gallery-item:nth-child(1),
+    .gallery-item:nth-child(2),
+    .gallery-item:nth-child(3),
+    .gallery-item:nth-child(4),
+    .gallery-item:nth-child(5),
+    .gallery-item:nth-child(6) { grid-column: 1 / -1; grid-row: auto; }
+    .hero-content { padding: 0 28px 60px; }
+    .hero-scroll { right: 28px; bottom: 60px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor">
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">LUNA PHOTOS</a>
+  <ul class="nav-links">
+    <li><a href="#gallery">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Fine Art Photography</div>
+    <h1 class="hero-title">
+      LUNA<br><em>PHOTOS</em>
+    </h1>
+    <p class="hero-sub">Capturing moments between heartbeats</p>
+    <a href="#gallery" class="hero-cta">
+      View Portfolio
+      <svg width="16" height="8" viewBox="0 0 16 8" fill="none">
+        <line x1="0" y1="4" x2="13" y2="4" stroke="currentColor" stroke-width="1"/>
+        <polyline points="10,1 14,4 10,7" fill="none" stroke="currentColor" stroke-width="1"/>
+      </svg>
+    </a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div>
+      <div class="section-label" style="color: var(--gold);">
+        <span style="background:var(--gold);width:28px;height:1px;display:block;"></span>
+        Selected Work
+      </div>
+      <h2 class="gallery-title">The <span>Portfolio</span></h2>
+    </div>
+    <div class="gallery-filter">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="wedding">Wedding</button>
+      <button class="filter-btn" data-filter="portrait">Portrait</button>
+      <button class="filter-btn" data-filter="event">Events</button>
+    </div>
+  </div>
+
+  <div class="gallery-grid">
+    <div class="gallery-item" data-cat="wedding">
+      <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=900&q=80" alt="Wedding">
+      <div class="gallery-overlay"><span>Eternal Vows</span></div>
+    </div>
+    <div class="gallery-item" data-cat="portrait">
+      <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&q=80" alt="Portrait">
+      <div class="gallery-overlay"><span>Quiet Light</span></div>
+    </div>
+    <div class="gallery-item" data-cat="event">
+      <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80" alt="Event">
+      <div class="gallery-overlay"><span>Celebration</span></div>
+    </div>
+    <div class="gallery-item" data-cat="portrait">
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80" alt="Portrait">
+      <div class="gallery-overlay"><span>Stillness</span></div>
+    </div>
+    <div class="gallery-item" data-cat="wedding">
+      <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900&q=80" alt="Wedding">
+      <div class="gallery-overlay"><span>Golden Hour</span></div>
+    </div>
+    <div class="gallery-item" data-cat="event">
+      <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=80" alt="Event">
+      <div class="gallery-overlay"><span>The Gathering</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-image-wrap fade-up">
+    <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?w=800&q=80" alt="LUNA PHOTOS">
+  </div>
+  <div class="about-text fade-up">
+    <div class="section-label">About</div>
+    <h2 class="about-title">Stories told in<br><em>light &amp; shadow</em></h2>
+    <p class="about-body">
+      I'm LUNA PHOTOS — a fine art photographer based in Prague, working across weddings, intimate portraits, and editorial events. My approach is documentary at its soul: I observe, wait, and capture the emotion that flickers between posed moments.
+    </p>
+    <p class="about-body">
+      With over a decade behind the lens, I've built a body of work that values quiet beauty over spectacle. Every frame is a considered act of attention.
+    </p>
+    <div class="about-stats">
+      <div>
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Years Active</div>
+      </div>
+      <div>
+        <div class="stat-num">30</div>
+        <div class="stat-label">Sessions Shot</div>
+      </div>
+      <div>
+        <div class="stat-num">8</div>
+        <div class="stat-label">States</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header fade-up">
+    <div class="section-label">Services</div>
+    <h2 class="services-title">What We offer</h2>
+    <p class="services-sub">Each package is tailored to the occasion — from intimate portraits to full-day wedding coverage.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card fade-up">
+      <div class="service-num">01</div>
+      <h3 class="service-name">Wedding</h3>
+      <p class="service-desc">Full-day documentation of your most important story, from morning light to the last dance.</p>
+      <div class="service-price">From Rs11,800</div>
+      <ul class="service-features">
+        <li>8–10 hours coverage</li>
+        <li>Two-photographer option</li>
+        <li>350+ edited images</li>
+        <li>Online gallery delivery</li>
+      </ul>
+    </div>
+    <div class="service-card fade-up" style="transition-delay: 0.1s">
+      <div class="service-num">02</div>
+      <h3 class="service-name">Events</h3>
+      <p class="service-desc">Corporate galas, product launches, private celebrations — captured with editorial precision.</p>
+      <div class="service-price">From Rs5,950</div>
+      <ul class="service-features">
+        <li>4–6 hours coverage</li>
+        <li>200+ edited images</li>
+        <li>Commercial usage license</li>
+        <li>48-hour turnaround</li>
+      </ul>
+    </div>
+    <div class="service-card fade-up" style="transition-delay: 0.2s">
+      <div class="service-num">03</div>
+      <h3 class="service-name">Portrait</h3>
+      <p class="service-desc">Personal sessions that reveal character. Individuals, couples, families — in studio or on location.</p>
+      <div class="service-price">From Rs2,480</div>
+      <ul class="service-features">li>2-hour session</li>
+        <li>Location scouting included</li>
+        <li>60+ edited selects</li>
+        <li>Print-ready files</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-info fade-up">
+      <div class="section-label" style="color:var(--gold)">
+        <span style="display:block;width:28px;height:1px;background:var(--gold)"></span>
+        Get in Touch
+      </div>
+      <h2 class="contact-title">Let's create<br><em>something</em><br>together</h2>
+      <p class="contact-body">
+        We take on a limited number of bookings each year to ensure every client receives my full attention. Reach out early — I'd love to hear about your vision.
+      </p>
+      <div class="contact-details">
+        <div class="contact-item">
+          <span class="contact-item-label">Email</span>
+          <span class="contact-item-value"><!--<a href="mailto:sudharshansudhar064@gmail.com"> -->sudharsdharsudhar064@gmai.com</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-item-label">Phone</span>
+          <span class="contact-item-value"><!--<a href="tel:+919345558493">-->+91 93455 58493</a><br><!--<a href="tel:+917305788542">-->+91 73057 88542</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-item-label">Based in</span>
+          <span class="contact-item-value">Chengallpattu, Tamilnadu — Available All Over India</span>
+        </div>
+      </div>
+    </div>
+    <div class="fade-up" style="transition-delay:0.15s">
+      <form class="contact-form" id="contactForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" placeholder="Your Name" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" placeholder="Last Name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label> Phone </label>
+          <input type="tel" placeholder="Phone" required>
+        </div>
+        <div class="form-group">
+          <label>E mail</label>
+          <input type="email" placeholder="Lee@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Service</label>
+          <select>
+            <option value="">Select a service…</option>
+            <option>Wedding Photography</option>
+            <option>Event Photography</option>
+            <option>Portrait Session</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea placeholder="Tell me about your project, date, and location…"></textarea>
+        </div>
+        <button type="submit" class="form-submit">
+          Send Enquiry
+          <svg viewBox="0 0 16 8" fill="none" stroke="currentColor" stroke-width="1.2">
+            <line x1="0" y1="4" x2="13" y2="4"/>
+            <polyline points="10,1 14,4 10,7"/>
+          </svg>
+        </button>
+        <div class="form-success" id="formSuccess">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="7"/><polyline points="5,8 7,10 11,6"/>
+          </svg>
+          Thank you — I'll be in touch within 02 hours.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LUNA PHOTOS</div>
+  <div class="footer-copy">© 2026 LUNA PHOTOGRAPHY. All rights reserved.</div>
+  <div class="footer-socials">
+    <a href="https://www.instagram.com/sudhar_shan.s?igsh=bHRjaXp5cXdsbmRy" >Instagram</a>
+    <a href="https://goo.gl/maps/VCpbc4bCcPSZTDki7?g_st=aw">location</a>
+    <a href="https://www.linkedin.com/in/sudharshan-s-fullstack/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BNIbeT89CRj6mX%2FA7cG%2Bp%2BQ%3D%3D">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const ring = document.getElementById('cursorRing');
+  const dot = document.getElementById('cursorDot');
+  let mx = -100, my = -100, rx = -100, ry = -100;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    rx += (mx - rx) * 0.14;
+    ry += (my - ry) * 0.14;
+    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.7)'; ring.style.opacity = '0.3'; });
+    el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.6'; });
+  });
+
+  // HERO LOAD
+  window.addEventListener('load', () => {
+    document.getElementById('hero').classList.add('loaded');
+  });
+  document.getElementById('hero').classList.add('loaded');
+
+  // NAV SCROLL
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // INTERSECTION OBSERVER
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up, .gallery-item').forEach(el => observer.observe(el));
+
+  // GALLERY FILTER
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.gallery-item').forEach(item => {
+        const show = filter === 'all' || item.dataset.cat === filter;
+        item.style.opacity = show ? '' : '0.15';
+        item.style.transform = show ? '' : 'scale(0.97)';
+        item.style.transition = 'opacity 0.4s, transform 0.4s';
+      });
+    });
+  });
+
+  // FORM
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = 'Sending…';
+    setTimeout(() => {
+      btn.style.display = 'none';
+      document.getElementById('formSuccess').classList.add('show');
+    }, 1200);
+  });
+</script>
+</body>
+</html>
